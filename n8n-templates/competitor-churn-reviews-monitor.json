@@ -1,0 +1,43 @@
+{
+  "name": "Competitor 1-3 Star Churn Review Monitor (Trustpilot + App Stores)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "id": "sched-rev-1",
+      "name": "Daily Churn Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~unified-reviews-churn-monitor/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"trustpilotDomains\": [\"apify.com\"],\n  \"appleAppIdsOrUrls\": [\"id686449807\"],\n  \"googlePlayAppIds\": [\"com.whatsapp\"],\n  \"country\": \"us\",\n  \"maxStarsFilter\": 3,\n  \"maxReviewsPerTarget\": 25\n}"
+      },
+      "id": "apify-rev-2",
+      "name": "Extract 1-3 Star Churn Reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Daily Churn Check": {
+      "main": [[{ "node": "Extract 1-3 Star Churn Reviews", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

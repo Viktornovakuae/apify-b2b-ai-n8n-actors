@@ -1,0 +1,66 @@
+{
+  "name": "Competitor Google + Meta Winning Ads Tracker (Weekly)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "id": "sched-ads-1",
+      "name": "Weekly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~google-ads-transparency-spy/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"hubspot.com\", \"shopify.com\"],\n  \"countryCode\": \"US\",\n  \"minActiveDays\": 30,\n  \"maxAdsPerDomain\": 25\n}"
+      },
+      "id": "apify-gads-2",
+      "name": "Fetch Google Ads 30d+ Winners",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~meta-ads-library-winner-hunter/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchQueries\": [\"shopify\"],\n  \"country\": \"US\",\n  \"minDaysRunning\": 14,\n  \"maxAdsPerQuery\": 25\n}"
+      },
+      "id": "apify-mads-3",
+      "name": "Fetch Meta Ads 14d+ Winners",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400]
+    }
+  ],
+  "connections": {
+    "Weekly Trigger": {
+      "main": [[
+        { "node": "Fetch Google Ads 30d+ Winners", "type": "main", "index": 0 },
+        { "node": "Fetch Meta Ads 14d+ Winners", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "YouTube to RAG Knowledge Base (Apify -> Markdown Chunks)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-yt-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~youtube-transcript-rag-chunker/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"videoUrlsOrIds\": [\"https://www.youtube.com/watch?v=aircAruvnKk\"],\n  \"chunkDurationSeconds\": 60,\n  \"preferredLanguages\": [\"en\"]\n}"
+      },
+      "id": "apify-yt-rag-2",
+      "name": "Extract YouTube RAG Chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Extract YouTube RAG Chunks", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

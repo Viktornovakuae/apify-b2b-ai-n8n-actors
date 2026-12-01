@@ -1,0 +1,62 @@
+{
+  "name": "B2B Hiring Signals -> Verified Domain Contacts Pipeline (Double Apify Actor Funnel)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~multi-ats-jobs-hiring-signals/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companies\": [\"stripe\", \"linear\", \"figma\"],\n  \"keywordFilter\": \"Account Executive\",\n  \"maxJobsPerCompany\": 10\n}"
+      },
+      "id": "apify-ats-signals-2",
+      "name": "1. Detect B2B Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~b2b-contact-email-validator/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domainsOrUrls\": [\"stripe.com\", \"linear.app\", \"figma.com\"],\n  \"crawlContactPages\": true\n}"
+      },
+      "id": "apify-b2b-contacts-3",
+      "name": "2. Enrich & Validate Company Contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "1. Detect B2B Hiring Signals", "type": "main", "index": 0 }]]
+    },
+    "1. Detect B2B Hiring Signals": {
+      "main": [[{ "node": "2. Enrich & Validate Company Contacts", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

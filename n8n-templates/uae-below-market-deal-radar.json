@@ -1,0 +1,43 @@
+{
+  "name": "UAE Below-Market Property Deal Radar (Apify -> Telegram Alert)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~uae-real-estate-deal-analyzer/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"emirate\": \"dubai\",\n  \"purpose\": \"buy\",\n  \"propertyType\": \"apartments\",\n  \"areaSlug\": \"dubai-marina\",\n  \"belowMarketOnly\": true,\n  \"maxListings\": 25\n}"
+      },
+      "id": "apify-uae-deals-2",
+      "name": "Fetch UAE Below-Market Deals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [[{ "node": "Fetch UAE Below-Market Deals", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
