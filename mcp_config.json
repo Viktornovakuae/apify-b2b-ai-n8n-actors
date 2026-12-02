@@ -1,7 +1,8 @@
 {
   "mcpServers": {
-    "apify": {
-      "url": "https://mcp.apify.com",
+    "b2b-ai-ecommerce-intelligence": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=viktornovakuae/multi-ats-jobs-hiring-signals,viktornovakuae/b2b-contact-email-validator,viktornovakuae/youtube-transcript-rag-chunker,viktornovakuae/google-ads-transparency-spy,viktornovakuae/meta-ads-library-winner-hunter,viktornovakuae/reddit-buyer-intent-radar,viktornovakuae/unified-reviews-churn-monitor,viktornovakuae/uae-real-estate-deal-analyzer,viktornovakuae/amazon-product-revenue-intelligence,viktornovakuae/ebay-sold-price-valuator",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
