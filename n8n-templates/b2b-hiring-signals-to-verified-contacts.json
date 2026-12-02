@@ -1,13 +1,120 @@
 {
-  "name": "B2B Hiring Signals -> Verified Domain Contacts Pipeline (Double Apify Actor Funnel)",
+  "name": "B2B Hiring Signals & Verified Domain Contacts Pipeline",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Hiring Signals & Verified Contacts\n\n### How it works\n1. **Configure targets** in the `Configure Target Companies` node (company slugs, target role keyword, and your Apify API token).\n2. **Detect ATS hiring signals** by querying Greenhouse, Lever, and Ashby career boards without browser cookies via the Multi-ATS Jobs & Hiring Signals Actor.\n3. **Filter active openings** to keep only companies actively hiring for your target role.\n4. **Enrich & validate contacts** by extracting public corporate emails and verifying live DNS MX records.\n\n### Setup\n1. Create a free or paid account at [Apify](https://apify.com) and copy your API token from **Settings → Integrations**.\n2. Open `Configure Target Companies` and replace `YOUR_APIFY_API_TOKEN` with your token.\n3. Click **Test workflow** to run the pipeline.\n\n### Customization\n- Swap `Manual Trigger` for a **Schedule Trigger** to run weekly.\n- Connect a **Google Sheets**, **HubSpot**, or **Slack** node after the final HTTP Request to route verified leads automatically.",
+        "height": 540,
+        "width": 420
+      },
+      "id": "sticky-overview-1",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Target Setup\nSet target company slugs, role keyword filter, and Apify API token in one place.",
+        "height": 260,
+        "width": 440,
+        "color": 7
+      },
+      "id": "sticky-setup-2",
+      "name": "Setup Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. ATS Hiring Signals\nFetches live open roles across Greenhouse, Lever, and Ashby, then filters matching openings.",
+        "height": 260,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-ats-3",
+      "name": "ATS Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. DNS MX Validation\nCrawls company contact pages and verifies live DNS MX records for deliverability.",
+        "height": 260,
+        "width": 300,
+        "color": 7
+      },
+      "id": "sticky-mx-4",
+      "name": "MX Section Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        180
+      ]
+    },
     {
       "parameters": {},
       "id": "manual-trigger-1",
-      "name": "Manual Trigger",
+      "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 300]
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-token",
+              "name": "apifyApiToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "cfg-companies",
+              "name": "companies",
+              "value": "={{ [\"stripe\", \"linear\", \"figma\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-domains",
+              "name": "domainsOrUrls",
+              "value": "={{ [\"stripe.com\", \"linear.app\", \"figma.com\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-keyword",
+              "name": "keywordFilter",
+              "value": "Account Executive",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-2",
+      "name": "Configure Target Companies",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
@@ -16,18 +123,57 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.apifyApiToken }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"companies\": [\"stripe\", \"linear\", \"figma\"],\n  \"keywordFilter\": \"Account Executive\",\n  \"maxJobsPerCompany\": 10\n}"
+        "jsonBody": "={{ JSON.stringify({ companies: $json.companies, keywordFilter: $json.keywordFilter, maxJobsPerCompany: 10 }) }}",
+        "options": {}
       },
-      "id": "apify-ats-signals-2",
-      "name": "1. Detect B2B Hiring Signals",
+      "id": "apify-ats-signals-3",
+      "name": "Fetch ATS Hiring Signals",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 300]
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-title",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-matching-role-4",
+      "name": "Filter Active Openings",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
     },
     {
       "parameters": {
@@ -36,27 +182,74 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer YOUR_APIFY_API_TOKEN" }
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configure Target Companies').item.json.apifyApiToken }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"domainsOrUrls\": [\"stripe.com\", \"linear.app\", \"figma.com\"],\n  \"crawlContactPages\": true\n}"
+        "jsonBody": "={{ JSON.stringify({ domainsOrUrls: $('Configure Target Companies').item.json.domainsOrUrls, crawlContactPages: true }) }}",
+        "options": {}
       },
-      "id": "apify-b2b-contacts-3",
-      "name": "2. Enrich & Validate Company Contacts",
+      "id": "apify-b2b-contacts-5",
+      "name": "Validate Company Contacts & MX",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [700, 300]
+      "position": [
+        1260,
+        300
+      ]
     }
   ],
   "connections": {
-    "Manual Trigger": {
-      "main": [[{ "node": "1. Detect B2B Hiring Signals", "type": "main", "index": 0 }]]
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Configure Target Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "1. Detect B2B Hiring Signals": {
-      "main": [[{ "node": "2. Enrich & Validate Company Contacts", "type": "main", "index": 0 }]]
+    "Configure Target Companies": {
+      "main": [
+        [
+          {
+            "node": "Fetch ATS Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch ATS Hiring Signals": {
+      "main": [
+        [
+          {
+            "node": "Filter Active Openings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Active Openings": {
+      "main": [
+        [
+          {
+            "node": "Validate Company Contacts & MX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
