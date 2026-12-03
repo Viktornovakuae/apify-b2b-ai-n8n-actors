@@ -1,0 +1,552 @@
+{
+  "name": "Competitor Winning Ads Spy: Google & Meta Longevity Filter, AI Creative Teardown & Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Competitor Winning Ads Spy & AI Creative Teardown\n\n### How it works\n1. Runs every Monday at 09:00 (or manually) for your configured competitor domains and Meta Ad Library keywords.\n2. Calls **Google Ads Transparency Spy** (browserless RPC) and **Meta Ads Library Winner Hunter** via Apify.\n3. Merges and normalizes creatives, calculates **active longevity days**, and deduplicates ads.\n4. Filters for proven **winning ads** running longer than your threshold (default `14+` days).\n5. Uses **OpenAI** to reverse-engineer the hook, angle, CTA, and offer structure.\n6. Logs every winning creative into **Google Sheets**, alerts your marketing team in **Slack**, and creates an executive weekly **Gmail** brief draft.\n\n### Setup\n1. Create a free Apify account ($5/mo free credits): `https://apify.com?fpr=1q038u` and copy your API token.\n2. Add HTTP Header Auth credentials (`Authorization: Bearer YOUR_APIFY_TOKEN`) to both Apify HTTP Request nodes.\n3. Connect OpenAI, Google Sheets, Slack, and Gmail credentials.\n4. Edit **Configure Competitor Targets** with your competitor domains, Meta search queries, and minimum active days.\n\n### Customization\n- Adjust `minActiveDays` (e.g., `21` or `30` days) to capture only top-performing evergreen ads.\n- Swap Gmail Draft for Notion or HubSpot to sync competitor teardowns into your creative wiki.",
+        "height": 520,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger & Competitor Targets\nSchedule weekly creative spy runs and set competitor domains & Meta queries.",
+        "height": 280,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s1",
+      "name": "Section 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Dual-Platform Ad Extraction\nScrape Google Ads Transparency Center (browserless RPC) and Meta Ad Library in parallel.",
+        "height": 340,
+        "width": 420,
+        "color": 7
+      },
+      "id": "sticky-s2",
+      "name": "Section 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Merge, Deduplicate & Longevity Filter\nCombine both networks, deduplicate by creative ID, and keep only ads running >= minActiveDays.",
+        "height": 300,
+        "width": 660,
+        "color": 7
+      },
+      "id": "sticky-s3",
+      "name": "Section 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. AI Creative Angle Teardown\nExtract winning hook, pain point, offer structure, and remix ideas with OpenAI.",
+        "height": 300,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s4",
+      "name": "Section 4 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Creative Swipe File & Team Alerts\nSave to Google Sheets swipe file, post top winners to Slack, and draft weekly Gmail brief.",
+        "height": 380,
+        "width": 520,
+        "color": 7
+      },
+      "id": "sticky-s5",
+      "name": "Section 5 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2060,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule",
+      "name": "Weekly Monday 9AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -100,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "googleDomain",
+              "value": "monday.com",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "metaQuery",
+              "value": "monday.com",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "countryCode",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "minActiveDays",
+              "value": 14,
+              "type": "number"
+            },
+            {
+              "id": "a5",
+              "name": "maxAdsPerNetwork",
+              "value": 25,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Configure Competitor Targets",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        140,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~google-ads-transparency-spy/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $json.googleDomain, region: $json.countryCode, maxAds: $json.maxAdsPerNetwork }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-google-ads",
+      "name": "Fetch Google Ads Transparency",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~meta-ads-library-winner-hunter/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ searchQuery: $json.metaQuery, country: $json.countryCode, maxAds: $json.maxAdsPerNetwork }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-meta-ads",
+      "name": "Fetch Meta Ads Library",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-ads",
+      "name": "Merge Google & Meta Ads",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        880,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure Competitor Targets').first().json;\nconst minDays = Number(cfg.minActiveDays || 14);\nconst out = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  const platform = d.adArchiveId || d.pageName ? 'Meta Ads' : 'Google Ads';\n  const adId = String(d.creativeId || d.adArchiveId || d.id || Math.random().toString(36).slice(2));\n  const activeDays = Number(d.activeDays ?? d.daysRunning ?? d.longevityDays ?? 0);\n  const copy = String(d.adCopy || d.bodyText || d.headline || d.text || '').slice(0, 1200);\n  const advertiser = String(d.advertiserName || d.pageName || cfg.googleDomain);\n  const url = String(d.adUrl || d.transparencyUrl || d.snapshotUrl || '');\n  out.push({\n    json: {\n      adId,\n      platform,\n      advertiser,\n      activeDays,\n      minDays,\n      isWinner: activeDays >= minDays,\n      adCopy: copy,\n      adUrl: url,\n      scrapedAt: new Date().toISOString()\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "code-normalize",
+      "name": "Normalize & Score Ad Longevity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "adId",
+        "options": {}
+      },
+      "id": "dedup-ads",
+      "name": "Deduplicate Creatives",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.isWinner }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-winner",
+      "name": "Filter Proven Winning Ads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a senior performance creative strategist. Analyze this long-running competitor ad and return concise JSON with keys: hook, core_angle, target_pain, cta_pattern, remix_idea.",
+              "role": "system"
+            },
+            {
+              "content": "={{ `Platform: ${$json.platform}\\nAdvertiser: ${$json.advertiser}\\nActive Days: ${$json.activeDays}\\nAd Copy: ${$json.adCopy}\\nURL: ${$json.adUrl}` }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "openai-teardown",
+      "name": "AI Creative Angle Teardown",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1640,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nconst src = $('Filter Proven Winning Ads').all();\nconst ai = $input.all();\nfor (let i = 0; i < ai.length; i++) {\n  const ad = (src[i] && src[i].json) || {};\n  const raw = ai[i].json?.message?.content || ai[i].json?.text || '';\n  let parsed = { hook: '', core_angle: '', target_pain: '', cta_pattern: '', remix_idea: raw };\n  try {\n    const m = raw.match(/\\{[\\s\\S]*\\}/);\n    if (m) parsed = { ...parsed, ...JSON.parse(m[0]) };\n  } catch (e) {}\n  out.push({\n    json: {\n      ...ad,\n      ...parsed,\n      priority: ad.activeDays >= 30 ? 'EVERGREEN' : 'SCALING'\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "code-format",
+      "name": "Format Swipe File Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Winning Ads Swipe File",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "adId"
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets-log",
+      "name": "Log Winner to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2120,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#creative-intelligence",
+          "mode": "name"
+        },
+        "text": "={{ `*${$json.priority} Winning Ad* (${$json.platform} | ${$json.activeDays}d active)\\n*Advertiser:* ${$json.advertiser}\\n*Hook:* ${$json.hook}\\n*Angle:* ${$json.core_angle}\\n*Remix Idea:* ${$json.remix_idea}\\n*Link:* ${$json.adUrl}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-alert",
+      "name": "Post Winner Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2120,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ `[Ad Intel] ${$json.advertiser} \u2014 ${$json.activeDays}d Winning ${$json.platform} Creative` }}",
+        "message": "={{ `Competitor: ${$json.advertiser}\\nPlatform: ${$json.platform} (${$json.activeDays} days active)\\n\\nHook: ${$json.hook}\\nCore Angle: ${$json.core_angle}\\nTarget Pain: ${$json.target_pain}\\nCTA: ${$json.cta_pattern}\\n\\nRecommended Remix:\\n${$json.remix_idea}\\n\\nReference: ${$json.adUrl}` }}",
+        "options": {}
+      },
+      "id": "gmail-brief",
+      "name": "Create Executive Brief Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2120,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 9AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Competitor Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Competitor Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Competitor Targets": {
+      "main": [
+        [
+          {
+            "node": "Fetch Google Ads Transparency",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Meta Ads Library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Google Ads Transparency": {
+      "main": [
+        [
+          {
+            "node": "Merge Google & Meta Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Meta Ads Library": {
+      "main": [
+        [
+          {
+            "node": "Merge Google & Meta Ads",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Google & Meta Ads": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Score Ad Longevity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Score Ad Longevity": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Creatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Creatives": {
+      "main": [
+        [
+          {
+            "node": "Filter Proven Winning Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Proven Winning Ads": {
+      "main": [
+        [
+          {
+            "node": "AI Creative Angle Teardown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Creative Angle Teardown": {
+      "main": [
+        [
+          {
+            "node": "Format Swipe File Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Swipe File Record": {
+      "main": [
+        [
+          {
+            "node": "Log Winner to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Winner Alert to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Executive Brief Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
