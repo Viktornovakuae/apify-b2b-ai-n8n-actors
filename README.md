@@ -29,16 +29,16 @@ Add `"headers": { "Authorization": "Bearer YOUR_APIFY_API_TOKEN" }` (see [`mcp_c
 
 | Tool | What It Extracts & Enriches | Pricing | Link |
 | :--- | :--- | :---: | :--- |
-| **Multi-ATS Jobs & Hiring Signals** | Greenhouse, Lever, Ashby, Workable & SmartRecruiters jobs + salaries + B2B sales signals | `$2.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/multi-ats-jobs-hiring-signals) |
-| **B2B Contact + MX Email Validator** | 2-in-1 domain crawler (`/contact`, `/about`) + live DNS MX/SPF & disposable check | `$0.95 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/b2b-contact-email-validator) |
-| **Unified Reviews & Churn Monitor** | Trustpilot + Apple App Store + Google Play reviews with `HIGH_CHURN_RISK` tags | `$0.45 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/unified-reviews-churn-monitor) |
-| **YouTube Transcript & RAG Chunker** | 60s semantic Markdown paragraphs (`?t=Ns` links) + sponsor/affiliate URLs | `$0.65 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/youtube-transcript-rag-chunker) |
-| **Reddit Buyer-Intent Lead Radar** | 0–100 Buyer-Intent scoring (`alternative to`, `recommend`) with archive fallback | `$0.90 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/reddit-buyer-intent-radar) |
-| **eBay Sold Price Valuator** | IQR-trimmed median sold price, fair-value band & max flip buy price | `$1.80 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/ebay-sold-price-valuator) |
-| **Google Ads Transparency Spy** | Browserless Google Ads RPC ranked by active days (`90d+` evergreen winners) | `$1.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/google-ads-transparency-spy) |
-| **Meta Ad Library Winner Hunter** | FB & IG ads with Days Running, collation duplicates & funnel domain | `$0.55 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/meta-ads-library-winner-hunter) |
-| **UAE Real Estate Deal Analyzer** | Dubai, Abu Dhabi & RAK listings with `AED/sqft` vs cohort median & gross yield | `$1.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/uae-real-estate-deal-analyzer) |
-| **Amazon Revenue Intelligence** | 10 Amazon stores with Monthly Units Bought & Estimated Monthly Revenue | `$1.60 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/amazon-product-revenue-intelligence) |
+| **Multi-ATS Jobs & Hiring Signals** | Greenhouse, Lever, Ashby, Workable & SmartRecruiters jobs + salaries + B2B sales signals | `$2.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/multi-ats-jobs-hiring-signals?fpr=1q038u) |
+| **B2B Contact + MX Email Validator** | 2-in-1 domain crawler (`/contact`, `/about`) + live DNS MX/SPF & disposable check | `$0.95 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/b2b-contact-email-validator?fpr=1q038u) |
+| **Unified Reviews & Churn Monitor** | Trustpilot + Apple App Store + Google Play reviews with `HIGH_CHURN_RISK` tags | `$0.45 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/unified-reviews-churn-monitor?fpr=1q038u) |
+| **YouTube Transcript & RAG Chunker** | 60s semantic Markdown paragraphs (`?t=Ns` links) + sponsor/affiliate URLs | `$0.65 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/youtube-transcript-rag-chunker?fpr=1q038u) |
+| **Reddit Buyer-Intent Lead Radar** | 0–100 Buyer-Intent scoring (`alternative to`, `recommend`) with archive fallback | `$0.90 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/reddit-buyer-intent-radar?fpr=1q038u) |
+| **eBay Sold Price Valuator** | IQR-trimmed median sold price, fair-value band & max flip buy price | `$1.80 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/ebay-sold-price-valuator?fpr=1q038u) |
+| **Google Ads Transparency Spy** | Browserless Google Ads RPC ranked by active days (`90d+` evergreen winners) | `$1.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/google-ads-transparency-spy?fpr=1q038u) |
+| **Meta Ad Library Winner Hunter** | FB & IG ads with Days Running, collation duplicates & funnel domain | `$0.55 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/meta-ads-library-winner-hunter?fpr=1q038u) |
+| **UAE Real Estate Deal Analyzer** | Dubai, Abu Dhabi & RAK listings with `AED/sqft` vs cohort median & gross yield | `$1.20 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/uae-real-estate-deal-analyzer?fpr=1q038u) |
+| **Amazon Revenue Intelligence** | 10 Amazon stores with Monthly Units Bought & Estimated Monthly Revenue | `$1.60 / 1k` | [Run on Apify](https://apify.com/viktornovakuae/amazon-product-revenue-intelligence?fpr=1q038u) |
 
 ---
 
@@ -69,4 +69,11 @@ In Make.com, open a new Scenario → click **`...` (More) → Import Blueprint**
 2. [Reverse-Engineering Winning Google & Meta Ads by Active Longevity Days (No Browser Needed for Google RPC)](https://dev.to/viktornovakuae/reverse-engineering-winning-google-meta-ads-by-active-longevity-days-no-browser-needed-for-19em)
 3. [E-Commerce Market Intelligence: Estimating Amazon Revenue, eBay Resale Medians & Customer Churn](https://dev.to/viktornovakuae/e-commerce-market-intelligence-estimating-amazon-revenue-ebay-resale-medians-customer-churn-11ce)
 4. [How to Feed Clean YouTube Transcripts & Live B2B Data into AI Agents (MCP + n8n + Apify)](https://dev.to/viktornovakuae/how-to-feed-clean-youtube-transcripts-live-b2b-data-into-ai-agents-mcp-n8n-apify-5662)
-5. [How I Automated Dubai & Abu Dhabi Real Estate Deal Hunting with AED/sqft Cohort Benchmarking](https://dev.to/viktornovakuae/how-i-automated-dubai-abu-dhabi-real-estate-deal-hunting-with-aedsqft-cohort-benchmarking-n8n--5f7p)
+5. [How I Automated Dubai & Abu Dhabi Real Estate Deal Hunting with AED/sqft Cohort Benchmarking](https://dev.to/viktornovakuae/how-to-automated-dubai-abu-dhabi-real-estate-deal-hunting-with-aedsqft-cohort-benchmarking-n8n--5f7p)
+
+### Featured Production n8n Templates (18–20 Nodes, AI + CRM Ready)
+- [`n8n-templates/b2b-outbound-ai-engine.json`](n8n-templates/b2b-outbound-ai-engine.json) — Multi-ATS hiring signals -> DNS MX validation -> OpenAI personalized outreach -> Google Sheets, Slack & Gmail.
+- [`n8n-templates/winning-ads-competitor-spy-ai-brief.json`](n8n-templates/winning-ads-competitor-spy-ai-brief.json) — Google Ads Transparency + Meta Ad Library longevity filter -> OpenAI creative angle teardown -> Google Sheets, Slack & Gmail.
+- [`n8n-templates/youtube-rag-knowledge-base-engine.json`](n8n-templates/youtube-rag-knowledge-base-engine.json) — YouTube 60s semantic RAG chunker -> OpenAI insight extraction -> Google Sheets, Slack & Gmail.
+
+> **New to Apify?** [Create a free Apify account ($5/mo free platform credits)](https://apify.com?fpr=1q038u) to run all 10 Actors via API, n8n, Make.com, or MCP.
