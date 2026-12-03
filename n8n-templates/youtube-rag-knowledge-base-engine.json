@@ -1,0 +1,482 @@
+{
+  "name": "YouTube RAG Knowledge Base: Transcript Chunker, AI Executive Brief & Sheets/Slack Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YouTube RAG Knowledge Base & AI Research Digest\n\n### How it works\n1. Triggers on a schedule or manually with a list of YouTube video URLs (podcasts, product demos, earnings calls, or tutorials).\n2. Calls **YouTube Transcript & RAG Chunker** on Apify to extract clean, punctuation-restored transcripts and 60-second timestamped Markdown chunks.\n3. Splits and normalizes RAG chunks with deep-link timestamps (`?t=...`) and deduplicates by video ID + chunk index.\n4. Filters out empty/short segments and builds an executive summary + action items using **OpenAI**.\n5. Writes clean RAG-ready chunks to **Google Sheets**, posts a team brief in **Slack**, and drafts a structured research digest in **Gmail**.\n\n### Setup\n1. Create a free Apify account ($5/mo free credits): `https://apify.com?fpr=1q038u` and copy your API token.\n2. Add HTTP Header Auth (`Authorization: Bearer YOUR_APIFY_TOKEN`) to **Extract YouTube RAG Transcripts**.\n3. Connect OpenAI, Google Sheets, Slack, and Gmail credentials.\n4. Edit **Configure YouTube URLs** with your target video URLs and preferred language (`en`).\n\n### Customization\n- Replace Google Sheets with Pinecone, Qdrant, or Supabase Vector Store to embed the pre-chunked Markdown directly.\n- Trigger automatically from a YouTube RSS Feed node to monitor competitor channels 24/7.",
+        "height": 520,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Overview Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger & Video Queue\nStart on schedule or manually and configure YouTube URLs & chunk size.",
+        "height": 280,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s1",
+      "name": "Section 1 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Apify RAG Transcript Extraction\nExtract clean transcripts, chapters, and 60s semantic Markdown chunks via Apify.",
+        "height": 280,
+        "width": 360,
+        "color": 7
+      },
+      "id": "sticky-s2",
+      "name": "Section 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Chunk Normalization & Quality Filter\nUnpack chunks, build timestamp deep-links, deduplicate, and filter short noise.",
+        "height": 300,
+        "width": 660,
+        "color": 7
+      },
+      "id": "sticky-s3",
+      "name": "Section 3 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        780,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. AI Executive Synthesis\nSummarize key insights, quotes, and action items with OpenAI.",
+        "height": 300,
+        "width": 480,
+        "color": 7
+      },
+      "id": "sticky-s4",
+      "name": "Section 4 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Knowledge Base & Distribution\nIndex chunks into Google Sheets, notify Slack, and draft a Gmail research digest.",
+        "height": 380,
+        "width": 520,
+        "color": 7
+      },
+      "id": "sticky-s5",
+      "name": "Section 5 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule",
+      "name": "Daily 8AM Research Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -100,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "y1",
+              "name": "videoUrls",
+              "value": "[\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"]",
+              "type": "string"
+            },
+            {
+              "id": "y2",
+              "name": "language",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "y3",
+              "name": "chunkSeconds",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "y4",
+              "name": "minChunkChars",
+              "value": 120,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Configure YouTube URLs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        140,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/viktornovakuae~youtube-transcript-rag-chunker/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ videoUrls: JSON.parse($json.videoUrls), language: $json.language, chunkDurationSeconds: $json.chunkSeconds }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-yt-rag",
+      "name": "Extract YouTube RAG Transcripts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure YouTube URLs').first().json;\nconst minChars = Number(cfg.minChunkChars || 120);\nconst out = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  const videoId = String(d.videoId || d.id || 'unknown');\n  const title = String(d.title || 'YouTube Video');\n  const channel = String(d.channelName || d.author || '');\n  const chunks = Array.isArray(d.ragChunks) ? d.ragChunks : (Array.isArray(d.chunks) ? d.chunks : [{ index: 0, startSeconds: 0, markdown: d.fullTranscript || d.markdown || '' }]);\n  for (let i = 0; i < chunks.length; i++) {\n    const c = chunks[i] || {};\n    const text = String(c.markdown || c.text || '').trim();\n    const startSec = Math.floor(Number(c.startSeconds ?? c.start ?? 0));\n    out.push({\n      json: {\n        chunkKey: `${videoId}_c${i}`,\n        videoId,\n        title,\n        channel,\n        chunkIndex: i,\n        startSeconds: startSec,\n        deepLink: `https://www.youtube.com/watch?v=${videoId}&t=${startSec}s`,\n        chunkText: text,\n        charCount: text.length,\n        passesQuality: text.length >= minChars,\n        indexedAt: new Date().toISOString()\n      }\n    });\n  }\n}\nreturn out;"
+      },
+      "id": "code-unpack",
+      "name": "Unpack Timestamped RAG Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "chunkKey",
+        "options": {}
+      },
+      "id": "dedup-chunks",
+      "name": "Deduplicate Chunks",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "q1",
+              "leftValue": "={{ $json.passesQuality }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-quality",
+      "name": "Filter High-Signal Chunks",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a research analyst. Distill this timestamped YouTube transcript chunk into JSON with keys: topic_tag, executive_takeaway, action_item, key_quote.",
+              "role": "system"
+            },
+            {
+              "content": "={{ `Video: ${$json.title} (${$json.deepLink})\\nTranscript Chunk:\\n${$json.chunkText}` }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "openai-summarize",
+      "name": "AI Extract Insights & Tags",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1540,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nconst src = $('Filter High-Signal Chunks').all();\nconst ai = $input.all();\nfor (let i = 0; i < ai.length; i++) {\n  const ch = (src[i] && src[i].json) || {};\n  const raw = ai[i].json?.message?.content || ai[i].json?.text || '';\n  let parsed = { topic_tag: 'general', executive_takeaway: raw, action_item: '', key_quote: '' };\n  try {\n    const m = raw.match(/\\{[\\s\\S]*\\}/);\n    if (m) parsed = { ...parsed, ...JSON.parse(m[0]) };\n  } catch (e) {}\n  out.push({ json: { ...ch, ...parsed } });\n}\nreturn out;"
+      },
+      "id": "code-format",
+      "name": "Format Knowledge Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YouTube RAG Index",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "chunkKey"
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets-rag",
+      "name": "Save Chunk to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2060,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#ai-research",
+          "mode": "name"
+        },
+        "text": "={{ `*New YouTube RAG Insight* [${$json.topic_tag}]\\n*Video:* ${$json.title}\\n*Takeaway:* ${$json.executive_takeaway}\\n*Action:* ${$json.action_item}\\n*Jump to moment:* ${$json.deepLink}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-rag",
+      "name": "Post Insight to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ `[Research Digest] ${$json.title} \u2014 ${$json.topic_tag}` }}",
+        "message": "={{ `Video: ${$json.title}\\nTimestamp Link: ${$json.deepLink}\\n\\nTakeaway: ${$json.executive_takeaway}\\nAction Item: ${$json.action_item}\\nKey Quote: ${$json.key_quote}\\n\\nRaw Chunk:\\n${$json.chunkText}` }}",
+        "options": {}
+      },
+      "id": "gmail-rag",
+      "name": "Create Research Digest Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2060,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 8AM Research Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure YouTube URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure YouTube URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure YouTube URLs": {
+      "main": [
+        [
+          {
+            "node": "Extract YouTube RAG Transcripts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract YouTube RAG Transcripts": {
+      "main": [
+        [
+          {
+            "node": "Unpack Timestamped RAG Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Timestamped RAG Chunks": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Chunks": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Signal Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Signal Chunks": {
+      "main": [
+        [
+          {
+            "node": "AI Extract Insights & Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Extract Insights & Tags": {
+      "main": [
+        [
+          {
+            "node": "Format Knowledge Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Knowledge Record": {
+      "main": [
+        [
+          {
+            "node": "Save Chunk to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Insight to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Research Digest Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
